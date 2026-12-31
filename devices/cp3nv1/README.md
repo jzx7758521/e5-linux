@@ -35,7 +35,7 @@
 - 触摸：上游 Chipone 驱动变体与本板 ICNL9922C / SPI 报文、固件 OTA 对齐；板级 `touch.py`。
 - 充电：sgm41513 / eta6937 寄存器表与快充 psy 的上游适配；板级 `charger.py` 与电池表。
 - 功放：aw87xxx 固件参数 / DAPM 路由对齐；板级 `audio.py`。
-- GPU：原厂为 `mali_kbase`（Mali 内核），需核对基线 m8 config 的 GPU 选择（panfrost vs mali）。
+- GPU：已核对——同 SoC 参考成品（yuanhang41s/changxing60）OpenWrt 路线用 `CONFIG_DRM_PANFROST=m` + `CONFIG_UNISOC_IOMMU=m`，模块清单为 `gpu-sched.ko` / `panfrost.ko` / `unisoc-iommu.ko`，**不含原厂 mali_kbase**；本 profile 沿用 panfrost，module-order 与成品一致。
 - WCN 固件、MAC/BT 地址来源；蜂窝 NV / modem_control 采集。
 
 ## 结构与复用
