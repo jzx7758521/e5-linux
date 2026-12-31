@@ -32,7 +32,7 @@ case "$step" in
             UNISOC_LPAC_APKS="$workspace/artifacts/lpac" UNISOC_UHTTPD_APKS="$workspace/artifacts/uhttpd" \
             bash openwrt/build-rootfs.sh
         mkdir -p "$workspace/base/e5"
-        tar -xzf work/openw/e5-openwrt-25.12.5-generic-rootfs.tar.gz -C "$workspace/base/e5"
+        tar -xzf work/openwrt/e5-openwrt-25.12.5-generic-rootfs.tar.gz -C "$workspace/base/e5"
         test -f "$workspace/base/e5/usr/share/e5-infoscreen/default.config"
         tar -cf "$workspace/base/defaults.tar" -C "$workspace/base/e5" etc/config etc/hosts
         ;;
