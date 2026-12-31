@@ -1,0 +1,89 @@
+name: Probe kernel CP3NV1
+
+# Probe round-1 kernel build for the Coolpad 大观3 / CP3NV1 (agn2262SG, UMS9620).
+# Kernel Image + module cohort only; no OpenWrt rootfs or packaging yet.
+# Generates the shared M8 baseline .config on a disposable kernel checkout so
+# the CP3NV1 source view is patched exactly once (by devices/cp3nv1/prepare-kernel.py).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['build/kernels-*']
+
+permissions:
+  contents: read
+
+env:
+  WORKSPACE: /tmp/e5-workspace
+  KERNEL_REF: 020b970e351eee3887e6caaf2d653926e7086e44
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Checkout pinned kernel (disposable, M8 baseline config only)
+        uses: actions/checkout@v4
+        with:
+          repository: Enceka/linux-lts-e5
+          ref: ${{ env.KERNEL_REF }}
+          path: work/kernel-m8cfg
+          persist-credentials: false
+
+      - name: Checkout pinned kernel (CP3NV1 build view)
+        uses: actions/checkout@v4
+        with:
+          repository: Enceka/linux-lts-e5
+          ref: ${{ env.KERNEL_REF }}
+          path: work/kernel-build
+          persist-credentials: false
+
+      - name: Install kernel build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm lld gcc-aarch64-linux-gnu \
+            bc bison flex libssl-dev libelf-dev dwarves cpio lz4 zstd kmod
+
+      - name: Generate M8 baseline config (config-only, no Image)
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORKSPACE/sources" "$WORKSPACE/objects/m8-config" "$WORKSPACE/kernels/m8"
+          mv work/kernel-m8cfg "$WORKSPACE/sources/e5-kernel-m8cfg"
+          M8_CONFIG_ONLY=1 M8_KERNEL="$WORKSPACE/sources/e5-kernel-m8cfg" \
+            M8_BUILD="$WORKSPACE/objects/m8-config" M8_OUT="$WORKSPACE/kernels/m8" \
+            bash devices/m8/build-probe.sh
+          mv work/kernel-build "$WORKSPACE/sources/e5-kernel"
+
+      - name: Build CP3NV1 probe kernel and module cohort
+        env:
+          JOBS: '4'
+        run: |
+          set -euo pipefail
+          python3 devices/cp3nv1/build-kernel.py \
+            --kernel "$WORKSPACE/sources/e5-kernel" \
+            --build "$WORKSPACE/objects/cp3nv1" \
+            --base-config "$WORKSPACE/kernels/m8/config" \
+            --out "$WORKSPACE/kernels/cp3nv1" --jobs 4
+
+      - name: Package kernel artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          tar -czf "$RUNNER_TEMP/kernel-cp3nv1.tar.gz" -C "$WORKSPACE/kernels/cp3nv1" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-cp3nv1
+          path: ${{ runner.temp }}/kernel-cp3nv1.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: kernel-cp3nv1-logs
+          path: out/build-logs/
+          if-no-files-found: ignore

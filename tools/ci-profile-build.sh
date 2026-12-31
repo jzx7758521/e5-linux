@@ -32,7 +32,7 @@ case "$step" in
             UNISOC_LPAC_APKS="$workspace/artifacts/lpac" UNISOC_UHTTPD_APKS="$workspace/artifacts/uhttpd" \
             bash openwrt/build-rootfs.sh
         mkdir -p "$workspace/base/e5"
-        tar -xzf work/openwrt/e5-openwrt-25.12.5-generic-rootfs.tar.gz -C "$workspace/base/e5"
+        tar -xzf work/openw/e5-openwrt-25.12.5-generic-rootfs.tar.gz -C "$workspace/base/e5"
         test -f "$workspace/base/e5/usr/share/e5-infoscreen/default.config"
         tar -cf "$workspace/base/defaults.tar" -C "$workspace/base/e5" etc/config etc/hosts
         ;;
@@ -60,7 +60,7 @@ case "$step" in
     kernel)
         case "$profile" in
             e5) python3 upstream/check-container-support.py "$workspace/kernels/e5" ;;
-            k1|yuanhang41s)
+            k1|yuanhang41s|cp3nv1)
                 python3 "devices/$profile/build-kernel.py" --kernel "$source" \
                     --build "$workspace/objects/$profile" --base-config "$workspace/kernels/m8/config" \
                     --out "$workspace/kernels/$profile" --jobs "$jobs"
