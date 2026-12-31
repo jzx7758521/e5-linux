@@ -33,7 +33,7 @@
 ## 首轮未落地、留待后续轮次的项
 
 - 触摸：上游 Chipone 驱动变体与本板 ICNL9922C / SPI 报文、固件 OTA 对齐；板级 `touch.py`。
-- 充电：sgm41513 / eta6937 寄存器表与快充 psy 的上游适配；板级 `charger.py` 与电池表。
+- 充电：eta6937 副充骨架已从 y60 移植（`charger.py` + `eta6937-charger.c` + `cp3nv1-charge-profile.h`，CONFIG 仍 `n`）。待办：放宽 4450 mV 电压上限（当前沿用 y60 的 4440 mV 封顶与 hw_init 校验）、把电池 DCP/JEITA 策略接入 `sprd_battery_info`；sgm41513 主充无上游驱动，待从原厂 KO 提取寄存器表新写；快充 psy `ump9260_fast_charger` 待适配。
 - 功放：aw87xxx 固件参数 / DAPM 路由对齐；板级 `audio.py`。
 - GPU：已核对——同 SoC 参考成品（yuanhang41s/changxing60）OpenWrt 路线用 `CONFIG_DRM_PANFROST=m` + `CONFIG_UNISOC_IOMMU=m`，模块清单为 `gpu-sched.ko` / `panfrost.ko` / `unisoc-iommu.ko`，**不含原厂 mali_kbase**；本 profile 沿用 panfrost，module-order 与成品一致。
 - WCN 固件、MAC/BT 地址来源；蜂窝 NV / modem_control 采集。
@@ -41,7 +41,8 @@
 ## 结构与复用
 
 - `build-kernel.py`：薄封装，交给 `devices/yuanhang41s/build-kernel.py`，profile=`cp3nv1`。
-- `prepare-kernel.py`：在 m8 UMS9620 基线之上叠加公共 UFS / 显示 / USB 修复；不引入供体触摸、充电、功放适配。
+- `prepare-kernel.py`：在 m8 UMS9620 基线之上叠加公共 UFS / 显示 / USB 修复；经 m8 入口的 `charger_adapter` 挂上 cp3nv1 充电适配器（eta6937 骨架），不引入供体触摸、功放适配。
+- `charger.py`：拷入 eta6937 驱动 / power-probe.h / 板级电池 profile，登记 Kconfig/Makefile；探针轮不改动 `sprd_battery_info.c`，DCP 策略仍由原厂 DT 持有。
 - `kernel.config`：首轮探针 delta；充电/触摸/功放驱动先置 `n`，待板级补丁落地再开。
 - `module-order.txt`：公共 modem/显示/WCN/振动/按键模块顺序（对照原厂 modules.load 裁剪）。
 

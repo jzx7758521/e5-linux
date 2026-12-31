@@ -16,7 +16,9 @@ HERE = Path(__file__).resolve().parent
 
 def apply(kernel):
     kernel = Path(kernel)
-    runpy.run_path(str(HERE.parent / 'm8/prepare-kernel.py'))['apply'](kernel, recipient='cp3nv1')
+    runpy.run_path(str(HERE.parent / 'm8/prepare-kernel.py'))['apply'](
+        kernel, recipient='cp3nv1',
+        charger_adapter=runpy.run_path(str(HERE / 'charger.py'))['apply'])
     # UFS storage: stock FDT has ufs@2000000 and the ufs-sprd-qogirn6pro binding.
     runpy.run_path(str(HERE.parent / 'common/ufs.py'))['apply'](kernel)
     runpy.run_path(str(HERE.parent / 'common/display-clock.py'))['apply'](
