@@ -33,7 +33,7 @@ def config(base, here=HERE):
 
 
 def main(*, profile='yuanhang41s', here=HERE):
-    if profile not in ('yuanhang41s','changxing60','y60'):
+    if profile not in ('yuanhang41s','changxing60','y60','cp3nv1'):
         raise ValueError('Unsupported UMS9620 profile')
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('kernel','build','base-config','out'):parser.add_argument('--'+name,type=Path,required=True)
