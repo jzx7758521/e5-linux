@@ -62,8 +62,8 @@ def main(*, profile='yuanhang41s', here=HERE):
                     '--kernel',str(kernel)],check=True)
     tests=['test_boot_soc.py', 'test_battery_periodic.py', 'test_capacity_remap.py']
     # The BQ endpoint test is specific to the 41S/CX60 charger implementation.
-    # Y60 has a different silicon/register map and executes its own real C callbacks.
-    if profile!='y60':tests.append('test_charger_endpoint.py')
+    # Y60 and CP3NV1 have a different silicon/register map and execute their own real C callbacks.
+    if profile not in ('y60', 'cp3nv1'):tests.append('test_charger_endpoint.py')
     for test in tests:
         extra = ['--kernel'] if test == 'test_charger_endpoint.py' else []
         subprocess.run(['python3', str(TOP/'devices/common'/test), *extra, str(kernel)], check=True)
