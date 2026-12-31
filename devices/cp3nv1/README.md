@@ -2,44 +2,50 @@
 
 本 profile 为 Unisoc UMS9620 探针首轮（bring-up probe），沿用上游 e5-linux 框架。
 **首轮只追求内核 Image + 模块编译通过与串口/显示/USB 基础探测**；触摸、充电、功放、
-音频等板级适配在实机探针确认型号后再补。离线检查不等于实机验收。
+音频等板级适配在对应上游驱动与板级补丁补齐后再回填。离线检查不等于实机验收。
 
-## 原厂依据（来自本机分区备份）
+## 实机探针结果（2026-12-31，adb Magisk root，/proc/device-tree + dmesg + 总线枚举）
 
-| 项 | 值 |
-| --- | --- |
-| Android 型号 / 设备名 | `CP3NV1`（Coolpad 大观3），设计板名 `agn2262SG` |
-| 平台 | Unisoc UMS9620（T760，qogirn6pro / sharkl6Pro），ARMv8 |
-| 原厂指纹 | `Coolpad/CP3NV1/CP3NV1:13/CP25P.240514.0S.DGY/1715655315:user/release-keys` |
-| 原厂内核 | 5.4.210-android12-9-g5ba7e78de5c6 |
-| 存储 | UFS（FDT `ufs@2000000`、`ufs-sprd-qogirn6pro`、LDO_VDDUFS1V2） |
-| 音频 | VBC v4 codec sc2730/sc27xx；AW87xxx 智能功放（I2C PA，型号待探针） |
-| WCN | Marlin3 / marlin3_2，cpwcn_btwf |
-| PMIC | ump9620_pmic（sc27xx），fast-chg / FGU / TCPC / PD / BC1P2 |
-| 启动链 | boot 64 MiB、vendor_boot 100 MiB v4；基础 FDT 在 vendor_boot 偏移 27447360；DTBO 15 项 |
-| cmdline | `console=ttyS1,115200n8` |
+| 项 | 实测值 | 依据 |
+| --- | --- | --- |
+| 型号 / 板名 | Coolpad CP3NV1（大观3），设计板名 `agn2262SG` | getprop ro.hardware / ro.product.board |
+| SoC | Unisoc UMS9620（T760，qogirn6pro / sharkl6Pro），ARMv8 | compatible `sprd,ums9620`，PMIC 7520 |
+| 原厂指纹 | `Coolpad/CP3NV1/CP3NV1:13/CP25P.240514.0S.DGY/1715655315:user/release-keys` | getprop |
+| 原厂内核 | 5.4.210-android12-9-g5ba7e78de5c6 | uname |
+| 面板 | `LCD_ICNL9922C_MIPI_SHARP`，1080×2408（hactive 1080 / vactive 2408），像素时钟 384 MHz，dtbo_idx=0 | cmdline `lcd_name/lcd_size`，DT display-timings，dmesg CTS |
+| 触摸 | Chipone TDDI，**SPI1.0**（compatible `chipone-tddi`），分辨率 1079×2407，rows 36 / cols 18，flip_x=0 flip_y=0 swap_axes=0；固件 hwid 99c220 fwid 9965 ver 01a3，文件名 `chipone_firmware.bin`；原厂 KO `chipone-tddi-icnl9916.ko` | /sys/bus/spi/devices/spi1.0，dmesg CTS-* |
+| 主充电 | **sgm41513-charger**，I2C-2 @ 0x1a（compatible `Sgm,sgm41513_chg`）；原厂 KO `sgm41513-charger.ko` | I²C 枚举，dmesg sgm41513_chg 2-001a |
+| 副充电 | **eta6937-charger**，I2C-3 @ 0x6a（compatible `eta,eta6937_chg`）；charger-manager 列表 `sgm41513_charger eta6937_charger`；原厂 KO `eta6937-charger.ko` | I²C 枚举，DT charger-manager |
+| 电量计 | sc27xx FGU（`cm-fuel-gauge: sc27xx-fgu`）；原厂 KO `sc27xx_fuel_gauge.ko`；快充 psy `agn_ump9620_fast_charger.ko` | DT charger-manager，原厂 modules.load |
+| 电池 | 设计 4384 mAh；上限电压 4.45 V；最低 3.50 V；截止电流 180 mA；满充电流 210 mA；快充阈值 4.10 V；内阻 20 mΩ | DT battery（BE u32 解码） |
+| 功放 | **aw87xxx**，I2C-6 @ 0x58（compatible `awinic,aw87xxx_pa`）；原厂 KO `snd-soc-sprd-codec-aw87xxx.ko`；固件 `/vendor/firmware/aw87xxx_acf.bin`、`awinic_params.bin`；另有 ucp1301 KO 已加载但 DT 未绑定 | I²C 枚举，DT sound |
+| 音频编解码 | VBC v4 codec（compatible `unisoc,vbc-v4-codec-sc2730`），hw whale；原厂 KO `snd-soc-sprd-vbc-v4.ko` 等 | DT sound，getprop ro.hardware.audio.primary |
+| WCN | **marlin3_lite**，组合芯片 SC2355（SDIO）；驱动 `wcn_bsp.ko`、`sprd_wlan_combo.ko`、`sprdbt_tty.ko`；固件 `/odm/firmware/wcnmodem.bin`、`gnssmodem.bin`、`wifi_board_config.ini`、`bt_configure_pskey.ini`、`fm_board_config.ini` | getprop ro.vendor.wcn.*，dmesg sc2355_sdio |
+| 蜂窝 | 5G_MODEM_V2_23A_W23.50.1（ums9620_modem），双卡 dsds，NR_TL_LF_W_G | getprop gsm.version.baseband |
+| 其他 | DP redriver `ptn38003a` I2C-6 @ 0x30；指纹 microarray SPI0.0 / silead spidev SPI0.2（首轮不涉及） | I²C/SPI 枚举 |
+| 存储 | UFS（`boot_devices=soc/.../22000000.ufs`，`sprdboot.flash=ufs`），6 GB RAM / 128 GB | cmdline |
+| 启动链 | boot 64 MiB、vendor_boot 100 MiB v4；基础 FDT @ vendor_boot 偏移 27447360；DTBO 15 项；dtb_a.img 全零 | 备份解析 |
+| 串口 cmdline | `earlycon=sprd_serial,0x20210000,115200n8 console=ttyS1,115200n8` | cmdline |
 
 备份位置（本机，不随固件发布）：
-`E:\kupaidaguan3\1\a`（A/B 全分区）、`D:\备份(2405)`（同机另一套）、`D:\daguan3\1`（super 解出分区）。
+`E:\kupaidaguan3\1\a`（A/B 全分区）、`D:\备份(2405)`（同机另一套 .bin）。
 
-## 首轮未确定、待实机探针的项
+## 首轮未落地、留待后续轮次的项
 
-- 面板型号 / 物理分辨率 / 像素时钟 / DSI lane 数；DTBO 实际选中项。
-- 触摸 IC：候选 Chipone ICNL9916F、Focaltech FT8006S、Novatek NT36532、TD4320、TLSC6x；总线（I2C/SPI）、报文长度、固件版本。
-- 充电器型号 / I2C 地址 / 芯片 ID；电池容量、上限电压、JEITA 表。
-- 备用功放 / 编放型号；WCN 固件与 MAC 来源。
-
-探针采集方式（参照上游 changxing60/y60 流程）：实机启动后读 `/proc/device-tree`、`dmesg`、
-I²C/SPI 枚举、原厂模块符号表与 DT 属性，回填本目录的板级脚本与 `kernel.config`。
+- 触摸：上游 Chipone 驱动变体与本板 ICNL9922C / SPI 报文、固件 OTA 对齐；板级 `touch.py`。
+- 充电：sgm41513 / eta6937 寄存器表与快充 psy 的上游适配；板级 `charger.py` 与电池表。
+- 功放：aw87xxx 固件参数 / DAPM 路由对齐；板级 `audio.py`。
+- GPU：原厂为 `mali_kbase`（Mali 内核），需核对基线 m8 config 的 GPU 选择（panfrost vs mali）。
+- WCN 固件、MAC/BT 地址来源；蜂窝 NV / modem_control 采集。
 
 ## 结构与复用
 
 - `build-kernel.py`：薄封装，交给 `devices/yuanhang41s/build-kernel.py`，profile=`cp3nv1`。
 - `prepare-kernel.py`：在 m8 UMS9620 基线之上叠加公共 UFS / 显示 / USB 修复；不引入供体触摸、充电、功放适配。
-- `kernel.config`：首轮探针 delta；未知充电/触摸/功放驱动先置 `n`。
-- `module-order.txt`：公共 modem/显示/WCN/振动/按键模块顺序。
+- `kernel.config`：首轮探针 delta；充电/触摸/功放驱动先置 `n`，待板级补丁落地再开。
+- `module-order.txt`：公共 modem/显示/WCN/振动/按键模块顺序（对照原厂 modules.load 裁剪）。
 
-## 复现入口（Linux 构建机，参照上游）
+## 复现入口（Linux 构建机 / fork Actions）
 
 ```sh
 python3 tools/build-profile-kernel.py --workspace <ws> --profile cp3nv1 --jobs 8
