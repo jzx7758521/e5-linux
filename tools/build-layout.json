@@ -85,6 +85,12 @@
       "stock_boot": "{repo}/dumps/changxing60-stock/boot_a.img",
       "misc_head": "{repo}/dumps/changxing60-stock/misc-head.bin",
       "platform_config": "{workspace}/kernels/m8/config"
+    },
+    "cp3nv1": {
+      "kernel": "{workspace}/kernels/cp3nv1",
+      "platform_config": "{workspace}/kernels/m8/config",
+      "stock_boot": "{repo}/dumps/cp3nv1-stock/boot_a.img",
+      "misc_head": "{repo}/dumps/cp3nv1-stock/misc-head.bin"
     }
   }
 }
