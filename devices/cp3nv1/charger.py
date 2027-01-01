@@ -127,6 +127,16 @@ def wire_sgm_variant(source):
                        '\tif (ret)\n'
                        '\t\treturn ret;')
         source = source[:start] + replacement + source[end:]
+
+    # Terminal voltage: the donor baseline hard-codes 4112 mV even though
+    # hw_init already resolved the battery profile's constant-charge voltage
+    # (4450 mV on CP3NV1) into voltage_max_microvolt. Use that value instead.
+    if 'set_termina_vol(info, voltage_max_microvolt)' not in source:
+        source = _replace_once(
+            source,
+            'bq2560x_charger_set_termina_vol(info, 4112)',
+            'bq2560x_charger_set_termina_vol(info, voltage_max_microvolt)',
+            'terminal voltage default')
     return source
 
 
