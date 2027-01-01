@@ -5,17 +5,21 @@
  * identifies the installed battery so the later ETA6937/SGM41513 charger
  * adapters can be tuned against a known-good profile.
  *
+ * The JEITA temp/recovery_temp fields are the kernel-decoded values
+ * (DT u32 minus 1000, in 0.1 C), matching sprd_battery_init_jeita_table.
+ *
  * TODO: once the charger adapters probe, decide whether the DCP current or
  * any JEITA region needs an OpenWrt-side override; currently the function
- * never rewrites the stock currents/voltages.
+ * never rewrites the stock currents/voltages. The first (cold) JEITA row
+ * still needs a second check against the on-device battery2 node.
  */
 static bool cp3nv1_dcp_profile(struct sprd_battery_info *info)
 {
 	static const struct sprd_battery_jeita_table original[] = {
-		{ 100, 1030, 0, 4450000 },
-		{ 1150, 1180, 880000, 4450000 },
-		{ 1450, 1420, 2000000, 4450000 },
-		{ 1550, 1520, 2000000, 4100000 },
+		{ -900, 30, 0, 4450000 },
+		{ 150, 180, 880000, 4450000 },
+		{ 450, 420, 2000000, 4450000 },
+		{ 550, 520, 2000000, 4100000 },
 	};
 	struct sprd_battery_jeita_table *t = info->jeita_table[SPRD_BATTERY_JEITA_DCP];
 	unsigned int i;

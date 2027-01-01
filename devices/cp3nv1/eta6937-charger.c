@@ -8,10 +8,12 @@
  * ``chg-enable`` (gpio193), PMIC syscon ``sprd,ump962x-syscon``, extcon
  * phandle chain. This is the stock slave charger behind the SGM41513 master.
  *
- * TODO board delta vs y60: the cp3nv1 battery is 4.45 V (4450 mV), but this
- * port clamps charge voltage to 4440 mV (eta_set_voltage) and rejects
- * >4440 mV in eta_hw_init. Relax both ceilings before enabling the ETA
- * adapter for cp3nv1; the probe round keeps CONFIG off.
+ * Board delta vs y60: the cp3nv1 battery is 4.45 V (4450 mV). The y60 port
+ * clamped to 4440 mV and rejected >4440 mV; the stock cp3nv1 module takes its
+ * charge voltage straight from the battery DT with no 4440 silicon ceiling, so
+ * both ceilings here are relaxed to 4450 mV. The 20 mV/step register code
+ * still quantizes 4450 mV down to the 4440 mV step, as in the reference port.
+ * The probe round keeps CONFIG off; real charging is validated on-device later.
  *
  * Keep battery/JEITA policy in the original DT and charger-manager. In
  * particular, feeding the watchdog must not overwrite their voltage/current.
@@ -136,9 +138,9 @@ static int eta_get_current(struct eta6937 *eta, int *ua)
 
 static int eta_set_voltage(struct eta6937 *eta, u32 mv)
 {
-	/* The silicon range ends at 4440 mV; the selected battery DT owns
-	 * its lower board ceiling, including requests from userspace. */
-	u32 top = min(eta->battery_max_mv, 4440U);
+	/* The cp3nv1 battery tops out at 4450 mV; the DT owns the lower board
+	 * ceiling, including requests from userspace. */
+	u32 top = min(eta->battery_max_mv, 4450U);
 	u8 code = (clamp_val(mv, 3500, top) - 3500) / 20;
 	return eta_update(eta, 2, 0xfc, code << 2);
 }
@@ -411,7 +413,7 @@ static int eta_hw_init(struct eta6937 *eta)
 	dcp = battery.cur.dcp_cur;
 	invalid_current = battery.cur.unknown_cur <= 0 || battery.cur.dcp_cur <= 0;
 	sprd_battery_put_battery_info(eta->psy, &battery);
-	if (eta->battery_max_mv < 4200 || eta->battery_max_mv > 4440 || invalid_current)
+	if (eta->battery_max_mv < 4200 || eta->battery_max_mv > 4450 || invalid_current)
 		return dev_err_probe(eta->dev, -EINVAL, "invalid ETA battery description\n");
 	ret = eta_update(eta, 4, BIT(7), BIT(7));
 	if (ret)
