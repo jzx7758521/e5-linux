@@ -27,6 +27,10 @@ def apply(kernel):
                      'common/display-bindings.py', 'common/display-resume-planes.py',
                      'common/dwc3-host-policy.py', 'common/dwc3-host-sink.py'):
         runpy.run_path(str(HERE.parent / relative))['apply'](kernel)
+    # Shared panel lifecycle notifier + touch display header; the Chipone
+    # ICNL9916 adapter itself stays off (CONFIG_TOUCHSCREEN_CP3NV1_CHIPONE=n).
+    runpy.run_path(str(HERE.parent / 'common/display-touch-events.py'))['apply'](kernel)
+    runpy.run_path(str(HERE / 'touch.py'))['apply'](kernel)
 
 
 if __name__ == '__main__':
