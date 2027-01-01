@@ -1135,6 +1135,13 @@ const static struct cts_sfctrl icnl9911c_sfctrl = {
     .ops = &cts_sfctrlv2_ops
 };
 
+const static struct cts_sfctrl icnl9916_sfctrl = {
+    .reg_base = 0x74000,
+    .xchg_sram_base = 144 * 1024u,
+    .xchg_sram_size = 16384, /* For non firmware programming */
+    .ops = &cts_sfctrlv2_ops
+};
+
 const static struct cts_device_hwdata cts_device_hwdatas[] = {
 	{
 	 .name = "ICNL9911",
@@ -1172,6 +1179,18 @@ const static struct cts_device_hwdata cts_device_hwdatas[] = {
 
         .sfctrl = &icnl9911c_sfctrl,
         .enable_access_ddi_reg = icnl9911s_set_access_ddi_reg,
+	 },
+	{
+	 .name = "ICNL9916",
+	 .hwid = CTS_DEV_HWID_ICNL9916,
+	 .fwid = CTS_DEV_FWID_ICNL9916,
+	 .num_row = 36,
+	 .num_col = 18,
+	 .sram_size = 96 * 1024,
+
+	 .program_addr_width = 3,
+
+	 .sfctrl = &icnl9916_sfctrl,
 	 }
 };
 
@@ -2114,7 +2133,8 @@ int cts_enter_normal_mode(struct cts_device *cts_dev)
 		} else {
 			if (fwid == CTS_DEV_FWID_ICNL9911
 			    || fwid == CTS_DEV_FWID_ICNL9911S
-			    || fwid == CTS_DEV_FWID_ICNL9911C) {
+			    || fwid == CTS_DEV_FWID_ICNL9911C
+			    || fwid == CTS_DEV_FWID_ICNL9916) {
 				cts_info("Get firmware id successful 0x%02x",
 					 fwid);
 				break;
