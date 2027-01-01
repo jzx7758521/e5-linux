@@ -60,12 +60,11 @@ def align_bq2560x_baseline(source):
     are still deferred; this only aligns the API plumbing.
     """
     source = source.replace('GPL-2.0:', 'GPL-2.0-only')
-    source = _replace_once(
-        source,
-        '#include <linux/gpio/consumer.h>',
-        '#include <linux/gpio/consumer.h>\n#include <linux/gpio.h>\n'
-        '#include <linux/extcon.h>',
-        'gpio/extcon includes')
+    if '#include <linux/extcon.h>' not in source:
+        source = source.replace(
+            '#include <linux/gpio/consumer.h>',
+            '#include <linux/gpio/consumer.h>\n#include <linux/gpio.h>\n'
+            '#include <linux/extcon.h>', 1)
     source = _replace_once(
         source,
         'static int bq2560x_charger_probe(struct i2c_client *client,\n'
@@ -88,6 +87,46 @@ def align_bq2560x_baseline(source):
         'charger_cfg.fwnode = dev_fwnode(dev);',
         'power-supply fwnode')
     source = source.replace('GPIOF_DIR_IN', 'GPIOF_IN')
+    return source
+
+
+def wire_sgm_variant(source):
+    """Bind the staged SGM41513 identify dispatch into the bq2560x driver.
+
+    Adds the compatible/i2c id entries, inserts the CP3NV1 identify helper,
+    and replaces the baseline PN-dispatch block in probe with the variant
+    identify call. The segmented current/ITERM setters are still deferred
+    until the on-device current tables are confirmed.
+    """
+    if 'cp3nv1-sgm-charge-current.h' not in source:
+        source = ('#include "cp3nv1-sgm-charge-current.h"\n'
+                  '#include "cp3nv1-sgm-variants.h"\n' + source)
+
+    if '{"sgm41513_chg", 0}' not in source:
+        source = source.replace(
+            '\t{"bq2560x_slave_chg", 0},',
+            '\t{"bq2560x_slave_chg", 0},\n\t{"sgm41513_chg", 0}', 1)
+    if '"Sgm,sgm41513_chg"' not in source:
+        source = source.replace(
+            '\t{ .compatible = "ti,bq2560x_slave_chg", },',
+            '\t{ .compatible = "ti,bq2560x_slave_chg", },\n'
+            '\t{ .compatible = "Sgm,sgm41513_chg", },', 1)
+
+    if 'cp3nv1_identify(' not in source:
+        identify_text = (HERE / 'sgm-identify.c').read_text(encoding='utf-8')
+        source = _replace_once(
+            source, 'static int bq2560x_write(',
+            identify_text + '\nstatic int bq2560x_write(',
+            'identify helper insert')
+
+    if 'ret = cp3nv1_identify(info);' not in source:
+        probe = source.index('static int bq2560x_charger_probe(')
+        start = source.index('\tret = bq2560x_read(info,BQ2560X_REG_B, &val);', probe)
+        end = source.index('\n\ti2c_set_clientdata(client, info);', start)
+        replacement = ('\tret = cp3nv1_identify(info);\n'
+                       '\tif (ret)\n'
+                       '\t\treturn ret;')
+        source = source[:start] + replacement + source[end:]
     return source
 
 
@@ -133,8 +172,8 @@ def apply(kernel):
     stage_sgm_master(dest)
 
     bq = dest / 'bq2560x-charger.c'
-    bq.write_text(align_bq2560x_baseline(bq.read_text(encoding='utf-8')),
-                  encoding='utf-8')
+    bq_source = align_bq2560x_baseline(bq.read_text(encoding='utf-8'))
+    bq.write_text(wire_sgm_variant(bq_source), encoding='utf-8')
 
     battery = dest / 'sprd_battery_info.c'
     battery.write_text(dcp_charge_policy(battery.read_text(encoding='utf-8')),
