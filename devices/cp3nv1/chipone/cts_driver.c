@@ -7,7 +7,6 @@
 #include "cts_core.h"
 #include "cts_firmware.h"
 #include <linux/input/sprd-touch-display.h>
-#include <linux/input/yuanhang41s-panel.h>
 
 bool cts_show_debug_log;
 module_param_named(debug_log, cts_show_debug_log, bool, 0644);
@@ -83,18 +82,12 @@ static int cts_driver_probe(struct spi_device *spi)
 	struct device *dev = &spi->dev;
 	struct cts_runtime *rt;
 	struct chipone_ts_data *ts;
-	const char *args = NULL, *name;
-	char fallback[128];
+	const char *name = CFG_CTS_FIRMWARE_FILENAME;
 	int ret;
 
-	of_property_read_string(of_chosen, "bootargs", &args);
-	switch (yh41s_touch_panel(args)) {
-	case YH41S_TONGXINGDA: name = "chipone_firmware_tongxingda.bin"; break;
-	case YH41S_EASYQUICK: name = "chipone_firmware_easyquick.bin"; break;
-	default:
-		if (of_property_read_string(dev->of_node, "firmware-name", &name))
-			return -ENODEV;
-	}
+	/* Single stock firmware; DT firmware-name overrides only if present. */
+	if (of_property_read_string(dev->of_node, "firmware-name", &name))
+		name = CFG_CTS_FIRMWARE_FILENAME;
 	rt = devm_kzalloc(dev, sizeof(*rt), GFP_KERNEL);
 	if (!rt)
 		return -ENOMEM;
@@ -124,11 +117,6 @@ static int cts_driver_probe(struct spi_device *spi)
 	if (ret)
 		goto free_input;
 	rt->firmware = cts_request_firmware_from_fs(&ts->cts_dev, name);
-	if (!rt->firmware) {
-		/* Prefer this unit's extracted firmware over the supplied model default. */
-		snprintf(fallback, sizeof(fallback), "yuanhang41s/%s", name);
-		rt->firmware = cts_request_firmware_from_fs(&ts->cts_dev, fallback);
-	}
 	if (!rt->firmware) {
 		ret = -ENOENT;
 		goto free_input;
@@ -198,10 +186,7 @@ static struct spi_driver cts_driver = {
 	.probe = cts_driver_probe, .remove = cts_driver_remove, .id_table = cts_spi_ids,
 };
 module_spi_driver(cts_driver);
-MODULE_DESCRIPTION("ZTE 7546N Chipone ICNL9911C SPI RAM touchscreen");
+MODULE_DESCRIPTION("CP3NV1 Chipone ICNL9916 SPI RAM touchscreen");
 MODULE_AUTHOR("Miao Defang <dfmiao@chiponeic.com>; community OpenWrt adaptation");
 MODULE_LICENSE("GPL");
-MODULE_FIRMWARE("chipone_firmware_tongxingda.bin");
-MODULE_FIRMWARE("chipone_firmware_easyquick.bin");
-MODULE_FIRMWARE("yuanhang41s/chipone_firmware_tongxingda.bin");
-MODULE_FIRMWARE("yuanhang41s/chipone_firmware_easyquick.bin");
+MODULE_FIRMWARE("chipone_firmware.bin");
