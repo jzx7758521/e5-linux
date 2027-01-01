@@ -3,6 +3,8 @@
  * The alternate 0x6b dummy-device transport from the P720S11 donor does not
  * exist on this handset and is intentionally omitted.
  */
+#include <linux/delay.h>
+
 static int cp3nv1_read_id(struct bq2560x_charger_info *info, u8 *id)
 {
 	int ret, attempt;
