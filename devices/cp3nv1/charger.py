@@ -137,6 +137,24 @@ def wire_sgm_variant(source):
             'bq2560x_charger_set_termina_vol(info, 4112)',
             'bq2560x_charger_set_termina_vol(info, voltage_max_microvolt)',
             'terminal voltage default')
+
+    # ICHG: the donor baseline encodes the battery current as a flat 60 mA/LSB
+    # linear code, but the SGM41513 uses the verified 8-group segmented table
+    # (three on-device points 840/880/1500 mA matched the table). The segmented
+    # helpers already clamp to the 3000 mA ceiling; the chip_type caps below
+    # do not match this variant and are left untouched.
+    if 'cp3nv1_variant_charge_code(cur)' not in source:
+        source = _replace_once(
+            source,
+            'reg_val = cur / BQ2560X_REG_ICHG_LSB;',
+            'reg_val = cp3nv1_variant_charge_code(cur);',
+            'ichg set segmented code')
+    if 'cp3nv1_variant_charge_ma(reg_val)' not in source:
+        source = _replace_once(
+            source,
+            '*cur = reg_val * BQ2560X_REG_ICHG_LSB * 1000;',
+            '*cur = cp3nv1_variant_charge_ma(reg_val) * 1000;',
+            'ichg get segmented ma')
     return source
 
 
