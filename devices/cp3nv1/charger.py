@@ -155,6 +155,22 @@ def wire_sgm_variant(source):
             '*cur = reg_val * BQ2560X_REG_ICHG_LSB * 1000;',
             '*cur = cp3nv1_variant_charge_ma(reg_val) * 1000;',
             'ichg get segmented ma')
+
+    # ITERM: the donor baseline clamps the termination current code to 8 at
+    # 480 mA and above; the CP3NV1 battery terminates near 880 mA (on-device
+    # REG3 low nibble = 0xd = 13), so use the relaxed 4-bit linear code that
+    # tops out at 15.
+    if 'cp3nv1_linear_term_code(cur)' not in source:
+        source = _replace_once(
+            source,
+            '\tif (cur <= 60)\n'
+            '\t\treg_val = 0x0;\n'
+            '\telse if (cur >= 480)\n'
+            '\t\treg_val = 0x8;\n'
+            '\telse\n'
+            '\t\treg_val = (cur - 60) / 60;',
+            '\treg_val = cp3nv1_linear_term_code(cur);',
+            'iterm relaxed linear code')
     return source
 
 
