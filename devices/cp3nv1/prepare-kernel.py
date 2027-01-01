@@ -31,6 +31,9 @@ def apply(kernel):
     # ICNL9916 adapter itself stays off (CONFIG_TOUCHSCREEN_CP3NV1_CHIPONE=n).
     runpy.run_path(str(HERE.parent / 'common/display-touch-events.py'))['apply'](kernel)
     runpy.run_path(str(HERE / 'touch.py'))['apply'](kernel)
+    # AW87xxx codec-control registration on the UMP9620 codec card. The
+    # speaker machine-hook profile switch (DT ext-pa-info) is not landed yet.
+    runpy.run_path(str(HERE / 'audio.py'))['apply'](kernel)
 
 
 if __name__ == '__main__':
