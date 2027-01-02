@@ -5,8 +5,7 @@
  * yuanhang41s stock sqc_bq2560x.ko (REG02): eight groups, 6-bit code.
  * Ceiling 3000 mA matches the donor SGM41513 setter; the CP3NV1 master
  * charger's actual ICHG ceiling is still to be confirmed on-device.
- * This header is staged for the route-B bq2560x variant port; the driver
- * itself stays off (CONFIG_CHARGER_BQ2560X_SPRD=n) in the probe round.
+ * This header backs the route-B bq2560x variant module.
  */
 #ifndef CP3NV1_SGM_CHARGE_CURRENT_H
 #define CP3NV1_SGM_CHARGE_CURRENT_H

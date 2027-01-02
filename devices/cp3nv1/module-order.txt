@@ -35,6 +35,7 @@ sprd_battery_info.ko
 eta6937-charger.ko
 sprd-charger-manager.ko
 ump96xx_fuel_gauge.ko
+bq2560x-charger.ko
 wcn_bsp.ko
 sprd_wlan_combo.ko
 sc27xx-vibra.ko
