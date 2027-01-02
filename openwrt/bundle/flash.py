@@ -565,7 +565,7 @@ def android_checks():
         else:
             expected_board = {'changxing60': 'P720S20', 'k1': 'ums9157_2h10',
                               'yuanhang41s': 'P720S11', 'lym10k': 'RY5G', 'y60': 'CP23NV3',
-                              'cp3nv1': 'agn2262SG'}.get(profile['profile'])
+                              'cp3nv1': 'CP3NV1'}.get(profile['profile'])
             if (model not in profile['android_models'] or
                     expected_board and board != expected_board):
                 print('Model mismatch / 机型不匹配: package / 安装包 = ' + profile['profile'] +

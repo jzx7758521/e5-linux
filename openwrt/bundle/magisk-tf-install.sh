@@ -30,7 +30,7 @@ preflight() {
         changxing60) [ "$(getprop ro.product.device)" = P720S20 ] || fail 'unknown Changxing60 board' ;;
         lym10k) [ "$(getprop ro.product.device)" = RY5G ] || fail 'unknown LYM-10K board' ;;
         y60) [ "$(getprop ro.product.device)" = CP23NV3 ] || fail 'unknown Y60 board' ;;
-        cp3nv1) [ "$(getprop ro.product.device)" = agn2262SG ] || fail 'unknown CP3NV1 board' ;;
+        cp3nv1) [ "$(getprop ro.product.device)" = CP3NV1 ] || fail 'unknown CP3NV1 board' ;;
     esac
     [ -s "$P/files/ext4-tools.tar" ] || fail 'missing bundled ext4 tools'
     tar -tf "$P/files/ext4-tools.tar" > "$STATE/ext4-tools.list"

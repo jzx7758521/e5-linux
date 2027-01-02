@@ -19,6 +19,7 @@ on:
           - lym10k
           - changxing60
           - y60
+          - cp3nv1
 
 permissions:
   contents: read
