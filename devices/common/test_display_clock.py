@@ -19,7 +19,7 @@ def descriptor(source):
 def check(kernel, profile):
     source = (kernel / CLOCK).read_text()
     apply = runpy.run_path(str(HERE / 'display-clock.py'))['apply']
-    mux_width = 4 if profile == 'y60' else 3
+    mux_width = 4 if profile in ('y60', 'cp3nv1') else 3
     with tempfile.TemporaryDirectory(prefix='k1-display-clock-') as tmp:
         root = Path(tmp)
         target = root / CLOCK

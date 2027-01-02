@@ -1,8 +1,9 @@
 """Apply the display mux/divider widths from this board's stock clock module.
 
 The imported UMS9620 source uses three bits for both fields. M8, K1 and
-CX60 stock drivers use a four-bit divider; Y60 also has a four-bit mux.
-41S and the UMS9621 boards retain their different native definitions.
+CX60 stock drivers use a four-bit divider; Y60 and CP3NV1 also have a
+four-bit mux. 41S and the UMS9621 boards retain their different native
+definitions.
 """
 from pathlib import Path
 import re
