@@ -10,13 +10,14 @@
  *
  * TODO: once the charger adapters probe, decide whether the DCP current or
  * any JEITA region needs an OpenWrt-side override; currently the function
- * never rewrites the stock currents/voltages. The first (cold) JEITA row
- * still needs a second check against the on-device battery2 node.
+ * never rewrites the stock currents/voltages. The cold JEITA row was checked
+ * against the on-device battery2 node and the kernel -1000 decode in
+ * sprd_battery_init_jeita_table: DT 1000 decodes to temp 0 (no negative offset).
  */
 static bool cp3nv1_dcp_profile(struct sprd_battery_info *info)
 {
 	static const struct sprd_battery_jeita_table original[] = {
-		{ -900, 30, 0, 4450000 },
+		{ 0, 30, 0, 4450000 },
 		{ 150, 180, 880000, 4450000 },
 		{ 450, 420, 2000000, 4450000 },
 		{ 550, 520, 2000000, 4100000 },
