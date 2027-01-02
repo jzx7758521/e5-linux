@@ -36,10 +36,12 @@ def convert(raw, out, tools, default_ssid, profile=''):
     (fw / 'sprd').mkdir(parents=True)
     import shutil
     board=profile=='yuanhang41s'
+    cp3=profile=='cp3nv1'
+    ini_pskey=board or cp3
     for p in raw.iterdir():
-        if p.name in ('wcnmodem.bin', 'gnssmodem.bin', 'l_agdsp_a.img', 'aw87xxx_acf.bin', 'tsx_data', 'codec.xml') or (board and p.name in (
+        if p.name in ('wcnmodem.bin', 'gnssmodem.bin', 'l_agdsp_a.img', 'aw87xxx_acf.bin', 'tsx_data', 'codec.xml') or ((board or cp3) and p.name in (
                 'aw883xx_acf.bin','awinic_params.bin','sitronix_firmware_huaying.dump',
-                'chipone_firmware_tongxingda.bin','chipone_firmware_easyquick.bin','audio_route.xml','audio_pga.xml')) or (
+                'chipone_firmware_tongxingda.bin','chipone_firmware_easyquick.bin','chipone_firmware.bin','audio_route.xml','audio_pga.xml')) or (
                 p.name.startswith('wifi_board_config') and p.suffix == '.ini'):
             shutil.copyfile(p, fw / p.name)
     if profile == 'changxing60':
@@ -62,8 +64,8 @@ def convert(raw, out, tools, default_ssid, profile=''):
     if len(octets) != 6:
         raise ValueError('invalid Bluetooth address')
     for source, target, length, address in (
-            ('bt_configure_pskey.ini' if board else 'bt_configure_pskey.xpe.ini', 'marlin3lite_pskey.bin', bt['PSKEY_LEN'], octets[::-1]),
-            ('bt_configure_rf.ini' if board else 'bt_configure_rf.xpe.ini', 'marlin3lite_rf.bin', bt['RF_LEN'], None)):
+            ('bt_configure_pskey.ini' if ini_pskey else 'bt_configure_pskey.xpe.ini', 'marlin3lite_pskey.bin', bt['PSKEY_LEN'], octets[::-1]),
+            ('bt_configure_rf.ini' if ini_pskey else 'bt_configure_rf.xpe.ini', 'marlin3lite_rf.bin', bt['RF_LEN'], None)):
         (fw / 'sprd' / target).write_bytes(bt['pack'](bt['parse'](raw / source), length, address))
     audio = runpy.run_path(str(tools / 'vbc-profile/vbc-profile.py'))
     for name in ('dsp_vbc', 'audio_structure', 'cvs'):

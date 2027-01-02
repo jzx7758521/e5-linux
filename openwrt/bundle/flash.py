@@ -600,8 +600,9 @@ def pull_device_files(work, out=None):
     changxing = (package_profile() or {}).get('profile') == 'changxing60'
     y60 = (package_profile() or {}).get('profile') == 'y60'
     cp3 = (package_profile() or {}).get('profile') == 'cp3nv1'
-    pskey = 'bt_configure_pskey.ini' if board else 'bt_configure_pskey.xpe.ini'
-    rf = 'bt_configure_rf.ini' if board else 'bt_configure_rf.xpe.ini'
+    ini_pskey = board or cp3
+    pskey = 'bt_configure_pskey.ini' if ini_pskey else 'bt_configure_pskey.xpe.ini'
+    rf = 'bt_configure_rf.ini' if ini_pskey else 'bt_configure_rf.xpe.ini'
     amplifier = 'aw883xx_acf.bin' if board else 'aw87xxx_acf.bin'
     wanted = ['/odm/firmware/wcnmodem.bin', '/odm/firmware/gnssmodem.bin',
               '/odm/firmware/'+pskey, '/odm/firmware/'+rf,
