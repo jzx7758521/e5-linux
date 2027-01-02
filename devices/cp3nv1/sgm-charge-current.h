@@ -24,17 +24,17 @@ static inline unsigned int cp3nv1_charge_ma(unsigned int code)
 
 static inline unsigned int cp3nv1_charge_code(unsigned int ma)
 {
-	static const unsigned int high[] = {35, 120, 270, 510, 960, 1440, 2340, 3000};
+	static const unsigned int high[] = {35, 120, 270, 510, 1019, 1440, 2340, 3000};
 	unsigned int group, n;
 
-	if (ma > 3000)
+	if (ma >= 3000)
 		return 63;
 	for (group = 0; group < 7 && ma > high[group]; group++) {}
 	n = ma >= cp3nv1_ichg_base[group] ?
 		(ma - cp3nv1_ichg_base[group]) / cp3nv1_ichg_step[group] : 0;
 	if (n > 7)
 		n = 7;
-	return group && !n ? (group << 3) - 1 : (group << 3) | n;
+	return (group << 3) | n;
 }
 
 #endif
