@@ -28,6 +28,8 @@ drm_kms_helper.ko
 drm_dma_helper.ko
 drm_client_lib.ko
 sprd-drm.ko
+spi-sprd.ko
+chipone_tddi.ko
 gpu-sched.ko
 drm_shmem_helper.ko
 panfrost.ko
