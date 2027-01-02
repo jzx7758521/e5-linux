@@ -21,7 +21,7 @@ from pathlib import Path, PurePosixPath
 TOP = Path(__file__).resolve().parents[1]
 PACKAGES = {'cog', 'libcogcore', 'libwpewebkit'}
 MAX_BYTES = 256 << 20
-PROFILES = ('e5', 't551m', 'm8', 't512n', 'yuanhang41s', 'k1', 'lym10k', 'changxing60', 'y60')
+PROFILES = ('e5', 't551m', 'm8', 't512n', 'yuanhang41s', 'k1', 'lym10k', 'changxing60', 'y60', 'cp3nv1')
 
 
 def sha(data):

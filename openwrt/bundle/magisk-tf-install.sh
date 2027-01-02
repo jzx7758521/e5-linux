@@ -30,6 +30,7 @@ preflight() {
         changxing60) [ "$(getprop ro.product.device)" = P720S20 ] || fail 'unknown Changxing60 board' ;;
         lym10k) [ "$(getprop ro.product.device)" = RY5G ] || fail 'unknown LYM-10K board' ;;
         y60) [ "$(getprop ro.product.device)" = CP23NV3 ] || fail 'unknown Y60 board' ;;
+        cp3nv1) [ "$(getprop ro.product.device)" = agn2262SG ] || fail 'unknown CP3NV1 board' ;;
     esac
     [ -s "$P/files/ext4-tools.tar" ] || fail 'missing bundled ext4 tools'
     tar -tf "$P/files/ext4-tools.tar" > "$STATE/ext4-tools.list"
@@ -80,7 +81,7 @@ prepare_firmware() {
     mkdir -p "$view/tmp/e5-convert/raw" "$view/tmp/e5-convert/tools"
     raw=$view/tmp/e5-convert/raw
     bt_files='bt_configure_pskey.xpe.ini bt_configure_rf.xpe.ini'
-    [ "$PROFILE" != yuanhang41s ] || bt_files='bt_configure_pskey.ini bt_configure_rf.ini'
+    [ "$PROFILE" != yuanhang41s ] && [ "$PROFILE" != cp3nv1 ] || bt_files='bt_configure_pskey.ini bt_configure_rf.ini'
     for name in wcnmodem.bin $bt_files; do
         cp "/odm/firmware/$name" "$raw/$name"
     done

@@ -113,6 +113,6 @@ int main(void) {
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--kernel', type=Path, required=True)
-    parser.add_argument('--profile', choices=('m8', 'k1', 'changxing60', 'y60'), required=True)
+    parser.add_argument('--profile', choices=('m8', 'k1', 'changxing60', 'y60', 'cp3nv1'), required=True)
     args = parser.parse_args()
     check(args.kernel, args.profile)

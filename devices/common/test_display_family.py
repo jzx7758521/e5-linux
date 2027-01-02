@@ -8,7 +8,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 LITE = ('t551m', 't512n', 'lym10k')
-PRO = ('m8', 'k1', 'changxing60', 'y60')
+PRO = ('m8', 'k1', 'changxing60', 'y60', 'cp3nv1')
 
 
 def check(kernel, profile):

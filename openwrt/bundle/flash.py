@@ -229,7 +229,7 @@ def package_profile():
         return None  # Legacy E5 packages did not carry a profile manifest.
     with open(path, encoding='utf-8') as stream:
         value = json.load(stream)
-    if value.get('profile') not in ('e5', 't551m', 'm8', 't512n', 'yuanhang41s', 'k1', 'lym10k', 'changxing60', 'y60') or not value.get('android_models'):
+    if value.get('profile') not in ('e5', 't551m', 'm8', 't512n', 'yuanhang41s', 'k1', 'lym10k', 'changxing60', 'y60', 'cp3nv1') or not value.get('android_models'):
         die('invalid package device profile')
     if value['profile'] == 'k1' and value['android_models'] != ['angelcare K1']:
         die('K1 package model identity differs')
@@ -240,7 +240,7 @@ def package_profile():
 
 def default_hotspot_name():
     profile = package_profile()
-    model = {'e5': 'E5', 't551m': 'T551M', 'm8': 'M8', 't512n': 'T512N', 'yuanhang41s': 'Yuanhang41S', 'k1': 'K1', 'lym10k': 'LYM-10K', 'changxing60': 'Changxing60', 'y60': 'Y60'}[
+    model = {'e5': 'E5', 't551m': 'T551M', 'm8': 'M8', 't512n': 'T512N', 'yuanhang41s': 'Yuanhang41S', 'k1': 'K1', 'lym10k': 'LYM-10K', 'changxing60': 'Changxing60', 'y60': 'Y60', 'cp3nv1': 'CP3NV1'}[
         profile['profile'] if profile else 'e5']
     return model + '-OpenWrt'
 
@@ -564,7 +564,8 @@ def android_checks():
             GUI.confirm_device_model(profile, model, board)
         else:
             expected_board = {'changxing60': 'P720S20', 'k1': 'ums9157_2h10',
-                              'yuanhang41s': 'P720S11', 'lym10k': 'RY5G', 'y60': 'CP23NV3'}.get(profile['profile'])
+                              'yuanhang41s': 'P720S11', 'lym10k': 'RY5G', 'y60': 'CP23NV3',
+                              'cp3nv1': 'agn2262SG'}.get(profile['profile'])
             if (model not in profile['android_models'] or
                     expected_board and board != expected_board):
                 print('Model mismatch / 机型不匹配: package / 安装包 = ' + profile['profile'] +
@@ -598,6 +599,7 @@ def pull_device_files(work, out=None):
     chipone = board and bool(re.search(r'(?:^|\s)lcd_name=\S*chipone\S*', su('cat /proc/cmdline')))
     changxing = (package_profile() or {}).get('profile') == 'changxing60'
     y60 = (package_profile() or {}).get('profile') == 'y60'
+    cp3 = (package_profile() or {}).get('profile') == 'cp3nv1'
     pskey = 'bt_configure_pskey.ini' if board else 'bt_configure_pskey.xpe.ini'
     rf = 'bt_configure_rf.ini' if board else 'bt_configure_rf.xpe.ini'
     amplifier = 'aw883xx_acf.bin' if board else 'aw87xxx_acf.bin'
@@ -617,6 +619,9 @@ def pull_device_files(work, out=None):
         wanted += ['/odm/etc/audio_config.xml', '/odm/etc/audio_route.xml', '/odm/etc/audio_params/sprd/audio_pga.xml', '/vendor/firmware/axs_firmware_easyquick.bin']
     if y60:
         wanted += ['/odm/etc/audio_route.xml', '/odm/etc/audio_params/sprd/audio_pga.xml']
+    if cp3:
+        wanted += ['/vendor/firmware/awinic_params.bin', '/vendor/firmware/chipone_firmware.bin',
+                   '/odm/etc/audio_route.xml', '/odm/etc/audio_params/sprd/audio_pga.xml']
     wanted += ['/odm/firmware/' + n for n in su('ls /odm/firmware/').split()
                if n.startswith('wifi_board_config') and n.endswith('.ini')]
     for p in wanted:
