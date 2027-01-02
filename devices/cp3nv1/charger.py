@@ -105,7 +105,7 @@ def wire_sgm_variant(source):
     if '{"sgm41513_chg", 0}' not in source:
         source = source.replace(
             '\t{"bq2560x_slave_chg", 0},',
-            '\t{"bq2560x_slave_chg", 0},\n\t{"sgm41513_chg", 0}', 1)
+            '\t{"bq2560x_slave_chg", 0},\n\t{"sgm41513_chg", 0},', 1)
     if '"Sgm,sgm41513_chg"' not in source:
         source = source.replace(
             '\t{ .compatible = "ti,bq2560x_slave_chg", },',
