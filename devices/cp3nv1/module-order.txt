@@ -32,6 +32,7 @@ gpu-sched.ko
 drm_shmem_helper.ko
 panfrost.ko
 sprd_battery_info.ko
+eta6937-charger.ko
 sprd-charger-manager.ko
 ump96xx_fuel_gauge.ko
 wcn_bsp.ko

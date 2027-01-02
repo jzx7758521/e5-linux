@@ -13,7 +13,7 @@
  * charge voltage straight from the battery DT with no 4440 silicon ceiling, so
  * both ceilings here are relaxed to 4450 mV. The 20 mV/step register code
  * still quantizes 4450 mV down to the 4440 mV step, as in the reference port.
- * The probe round keeps CONFIG off; real charging is validated on-device later.
+ * Built as a module; real charging behavior is still validated on-device later.
  *
  * Keep battery/JEITA policy in the original DT and charger-manager. In
  * particular, feeding the watchdog must not overwrite their voltage/current.
