@@ -20,7 +20,7 @@
   "battery_max_voltage_uv": 4450000,
   "stock_build": "Coolpad/CP3NV1/CP3NV1:13/CP25P.240514.0S.DGY/1715655315:user/release-keys",
   "stock_display_id": "CP3NV1_V01_20240514_1118",
-  "stock_modem_control_sha256": "",
+  "stock_modem_control_sha256": "43a3bc8c4730b87431d4fc8d90a3652b2458ef8bc9f59772685d4016cc7819a3",
   "stock_charger_sha256": "8f49ab3c1c207ea75708173796943e0e705f1ffca1fcb4808839a1cd771b61c8",
   "stock_touch_sha256": "e8611299d71cab110492d29d548f7f08db7c2c0b553062e4a627c291b801333f",
   "stock_touch_firmware_sha256": "d340ca69b2a409ced7be61fe45c65b93a8d409d0d9e9027c34e4e7569072d946",
