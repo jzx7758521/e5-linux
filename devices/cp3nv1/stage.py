@@ -16,6 +16,18 @@ import runpy
 TOP = Path(__file__).resolve().parents[2]
 
 
+def early_module_order(kernel, release):
+    """Expand the probe order with the common base list, swapping this board's silicon."""
+    top = Path(__file__).resolve().parents[2]
+    own = (Path(__file__).resolve().parent / 'module-order.txt').read_text().split()
+    common = (top / 'upstream/module-order.txt').read_text().split()
+    replacements = {'tlsc6x.ko': 'chipone_tddi.ko',
+                    'aw32257_charger.ko': 'bq2560x-charger.ko'}
+    requested = own + [replacements.get(name, name) for name in common]
+    return runpy.run_path(str(top / 'devices/common/bringup-probe.py'))['module_order'](
+        Path(kernel) / 'modules', requested, release)
+
+
 def stage(root):
     root = Path(root).resolve()
     if os.name == 'nt' or root == Path('/'):
@@ -64,9 +76,9 @@ def stage(root):
     link(root, 'S25t551m-usb', 't551m-usb')
 
     (root / 'usr/share/e5-infoscreen/ADAPTATION').write_text('cp3nv1-bringup-v1\n')
-    # UFS storage; the e5-ufs-id descriptor helper is registered by the
-    # release/collect stage, not this bring-up skeleton.
+    # UFS storage; install the shared static e5-ufs-id READ-DESCRIPTOR helper.
     (root / 'etc/e5/storage-kind').write_text('ufs\n')
+    runpy.run_path(str(TOP / 'devices/common/stage-ufs.py'))['stage'](root)
     (marker.parent / 'feature-port.json').write_text(json.dumps({
         'profile': 'cp3nv1', 'schema': 1, 'status': 'bringup',
         'hardware_validation': 'in progress; charger/touch/PA routes and audio firmware not yet verified on target',

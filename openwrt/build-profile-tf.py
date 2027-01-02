@@ -224,11 +224,11 @@ def main():
     init.write_bytes((TOP / 'boot/init').read_bytes().replace(b'\r\n', b'\n'))
     boot_order = a.kernel/'module-order.txt'
     ufs_args = []
-    if a.profile == 'changxing60':
+    if a.profile in ('changxing60', 'cp3nv1'):
         helper = root/'usr/libexec/e5-ufs-id'
         shutil.copyfile(helper, files/'e5-ufs-id')
         ufs_args = ['--ufs-helper', helper]
-        ordered = runpy.run_path(str(TOP/'devices/changxing60/stage.py'))['early_module_order'](a.kernel,release)
+        ordered = runpy.run_path(str(TOP/'devices'/a.profile/'stage.py'))['early_module_order'](a.kernel,release)
         boot_order = a.work/'release-module-order.txt'
         boot_order.write_text('\n'.join(ordered)+'\n')
     run('python3', TOP / 'boot/build-boot-image.py', '--stock-boot', a.stock_boot,

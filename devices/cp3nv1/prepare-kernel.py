@@ -31,7 +31,7 @@ def apply(kernel):
     # bus (same controller/firmware baseline as yuanhang41s).
     runpy.run_path(str(HERE / 'spi.py'))['apply'](kernel)
     # Shared panel lifecycle notifier + touch display header; the Chipone
-    # ICNL9916 adapter itself stays off (CONFIG_TOUCHSCREEN_CP3NV1_CHIPONE=n).
+    # ICNL9916 adapter is built as a module (CONFIG_TOUCHSCREEN_CP3NV1_CHIPONE=m).
     runpy.run_path(str(HERE.parent / 'common/display-touch-events.py'))['apply'](kernel)
     runpy.run_path(str(HERE / 'touch.py'))['apply'](kernel)
     # AW87xxx codec-control registration on the UMP9620 codec card. The

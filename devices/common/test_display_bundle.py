@@ -8,7 +8,8 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 TOUCH = {'t551m': 'tlsc6x', 't512n': 'edt-ft5x06', 'lym10k': 'lym10k-touch',
-         'm8': 'tlsc6x', 'k1': 'tlsc6x', 'changxing60': 'axs15205', 'y60': 'tlsc6x'}
+         'm8': 'tlsc6x', 'k1': 'tlsc6x', 'changxing60': 'axs15205', 'y60': 'tlsc6x',
+         'cp3nv1': 'chipone_tddi'}
 
 
 def check(bundle, objects, profile):

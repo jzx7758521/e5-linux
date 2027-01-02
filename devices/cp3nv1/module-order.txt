@@ -27,6 +27,7 @@ unisoc-iommu.ko
 drm_kms_helper.ko
 drm_dma_helper.ko
 drm_client_lib.ko
+ocp2131.ko
 sprd-drm.ko
 spi-sprd.ko
 chipone_tddi.ko
