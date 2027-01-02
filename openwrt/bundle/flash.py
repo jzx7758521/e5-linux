@@ -647,6 +647,9 @@ def pull_device_files(work, out=None):
         need += ['audio_config.xml','audio_route.xml','audio_pga.xml','axs_firmware_easyquick.bin',amplifier,'codec.xml']
     if y60:
         need += ['audio_route.xml', 'audio_pga.xml', amplifier, 'codec.xml']
+    if cp3:
+        need += [amplifier, 'codec.xml', 'audio_route.xml', 'audio_pga.xml',
+                 'awinic_params.bin', 'chipone_firmware.bin']
     for n in need:
         if not os.path.isfile(os.path.join(raw, n)):
             die(f'this device has no {n}: not an E5, or a different firmware')
@@ -662,6 +665,7 @@ def pull_device_files(work, out=None):
         if n in ('wcnmodem.bin', 'gnssmodem.bin', amplifier, 'tsx_data', 'l_agdsp_a.img', 'codec.xml') or \
                 (board and n in ('sitronix_firmware_huaying.dump','chipone_firmware_tongxingda.bin',
                                 'chipone_firmware_easyquick.bin','awinic_params.bin','audio_route.xml','audio_pga.xml')) or \
+                (cp3 and n in ('awinic_params.bin','chipone_firmware.bin','audio_route.xml','audio_pga.xml')) or \
                 (n.startswith('wifi_board_config') and n.endswith('.ini')):
             shutil.copy(os.path.join(raw, n), fw)
     if changxing:

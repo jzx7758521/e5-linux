@@ -54,6 +54,9 @@ def convert(raw, out, tools, default_ssid, profile=''):
             shutil.copyfile(raw/name, fw/('y60-'+name))
         if not (fw/'aw87xxx_acf.bin').is_file() or not (fw/'codec.xml').is_file():
             raise ValueError('missing recipient Y60 amplifier/codec calibration')
+    if profile == 'cp3nv1':
+        if not (fw/'aw87xxx_acf.bin').is_file() or not (fw/'codec.xml').is_file():
+            raise ValueError('missing CP3NV1 amplifier/codec calibration')
     if not list(fw.glob('wifi_board_config*.ini')):
         raise ValueError('missing Wi-Fi board configuration')
     dsp = (raw / 'l_agdsp_a.img').read_bytes()

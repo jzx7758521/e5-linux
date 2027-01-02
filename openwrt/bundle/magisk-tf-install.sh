@@ -104,6 +104,10 @@ prepare_firmware() {
         cp /odm/etc/audio_route.xml /odm/etc/audio_params/sprd/audio_pga.xml "$raw/"
         cp /vendor/firmware/aw87xxx_acf.bin /odm/etc/audio_params/sprd/codec.xml "$raw/"
     fi
+    if [ "$PROFILE" = cp3nv1 ]; then
+        cp /odm/etc/audio_route.xml /odm/etc/audio_params/sprd/audio_pga.xml "$raw/"
+        cp /vendor/firmware/awinic_params.bin /vendor/firmware/chipone_firmware.bin "$raw/"
+    fi
     cp /mnt/vendor/btmac.txt "$raw/"
     cp /odm/firmware/wifi_board_config*.ini "$raw/"
     for name in audio_structure.xml dsp_vbc.xml cvs.xml; do
